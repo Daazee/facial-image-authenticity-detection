@@ -1,0 +1,19 @@
+[project]
+name = "facial-image-authenticity-detection"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Azeez Adebayo", email = "azeez.adedayo@yahoo.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.16.0",
+]
+
+[project.scripts]
+facial-image-authenticity-detection = "facial_image_authenticity_detection:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
