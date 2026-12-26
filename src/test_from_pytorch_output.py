@@ -1,7 +1,7 @@
 import glob
 import torch
 import os
-from facial_image_authenticity_detection import FacialImageClassifierResNet18
+from facial_image_classifier_model import FacialImageClassifierResNet18
 from keras_image_helper import create_preprocessor
 import numpy as np
 from pathlib import Path
