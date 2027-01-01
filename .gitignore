@@ -222,3 +222,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 images/my_photo.jpeg
+src/facial_image_authenticity_detection/app.py
