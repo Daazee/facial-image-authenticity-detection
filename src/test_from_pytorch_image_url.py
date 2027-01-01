@@ -30,7 +30,9 @@ model.to(device)
 model.eval()
 
 url = 'http://bit.ly/mlbookcamp-pants'
-X = preprocess_from_url(url)
+X = torch.as_tensor(
+    preprocess_from_url(url), dtype=torch.float32, device=device
+)
 
 # Prediction
 with torch.no_grad():

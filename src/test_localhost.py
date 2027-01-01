@@ -1,6 +1,6 @@
 import requests
 
-url = 'http://localhost:8008/predict'
+url = 'http://localhost:8080/predict'
 
 request = {
     "url": "http://bit.ly/mlbookcamp-pants"

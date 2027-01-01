@@ -31,9 +31,11 @@ model.eval()
 
 
 
-image_name = "my_photo.jpeg"
+image_name = "test_image_1.jpg"
 image_path = PROJECT_ROOT / "images" / image_name
-X = preprocess_from_path(image_path)
+X = torch.as_tensor(
+    preprocess_from_path(image_path), dtype=torch.float32, device=device
+)
 
 with torch.no_grad():
     logits = model(X)
