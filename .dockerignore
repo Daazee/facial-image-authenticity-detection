@@ -1,0 +1,27 @@
+# Virtual environments & Python cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Development folders not needed in production
+notebooks/
+images/
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# clerOS files
+.DS_Store
+Thumbs.db
+
+# Test scripts & unused/old model weights
+src/test*.py
+src/*_old.pth
+
+# Ignore all app_*.py files in the src directory
+src/app_*.py 
