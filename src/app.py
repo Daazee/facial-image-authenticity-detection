@@ -5,6 +5,8 @@ from fastapi import FastAPI
 import uvicorn
 from preprocessor import preprocess_from_url
 from prediction_dto import PredictRequest, PredictResponse
+from image_validator import validate_image
+from face_detector import detect_face
 
 app = FastAPI(title="facial-image-authenticity-detection", version="1.0.0")
 
@@ -35,6 +37,39 @@ def predict(url: str) -> dict:
         # X = preprocess_from_url(url).detach().cpu().numpy().astype(
         #     np.float32, copy=False
         # )
+
+        # Validate input image
+        is_valid, validation_message, image = validate_image(url)
+
+        if not is_valid:
+
+            return {
+                "is_successful": False,
+                "is_image_valid": False,
+                "is_face_detected": False,
+                "predictions": {},
+                "predicted_class": None,
+                "error_summary": validation_message
+            }
+
+        # Stage 2: Detect and extract face
+        face_image = detect_face(image)
+
+        if face_image is None:
+
+            return {
+                "is_successful": False,
+                "is_image_valid": True,
+                "is_face_detected": False,
+                "predictions": {},
+                "predicted_class": None,
+                "error_summary": (
+                    "No detectable face found. "
+                    "Please provide a facial photograph."
+                )
+            }
+
+
         X = preprocess_from_url(url) # using numpy 
         result = session.run([output_name], {input_name: X})
         logits = logits = result[0][0]
@@ -46,6 +81,8 @@ def predict(url: str) -> dict:
 
         response.update(
              is_successful=True,
+             is_image_valid = True,
+             is_face_detected = True,
              predictions=predictions_dict,
              predicted_class=predicted_class,
              )
