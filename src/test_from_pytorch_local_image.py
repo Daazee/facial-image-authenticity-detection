@@ -31,7 +31,7 @@ model.eval()
 
 
 
-image_name = "azeez_photo.jpeg"
+image_name = "my_photo.jpeg"
 image_path = PROJECT_ROOT / "images" / image_name
 X = preprocess_from_path(image_path)
 
