@@ -22,6 +22,7 @@ Thumbs.db
 # Test scripts & unused/old model weights
 src/test*.py
 src/*_old.pth
+src/*.pth
 
 # Ignore all app_*.py files in the src directory
 src/app_*.py 
