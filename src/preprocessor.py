@@ -1,45 +1,50 @@
-import torch
+from io import BytesIO
+from pathlib import Path
+
 import numpy as np
 import requests
-
 from PIL import Image
-from io import BytesIO
-from torchvision import transforms
 
-mean = [0.485, 0.456, 0.406]
-std = [0.229, 0.224, 0.225]
+MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 1, 3)
+STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 1, 3)
 
-# Exactly matches your training validation transformations
-val_transforms = transforms.Compose([
-    transforms.Resize(256),
-    transforms.CenterCrop(224),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=mean, std=std)
-])
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-def preprocess_from_url(url):
+def _preprocess_image(image: Image.Image) -> np.ndarray:
+    image = image.convert("RGB")
+    width, height = image.size
+
+    # Match torchvision.transforms.Resize(256): resize the shorter edge
+    # to 256 and preserve the aspect ratio.
+    if width <= height:
+        resized_size = (256, int(256 * height / width))
+    else:
+        resized_size = (int(256 * width / height), 256)
+
+    image = image.resize(resized_size, resample=Image.Resampling.BILINEAR)
+
+    # Match torchvision.transforms.CenterCrop(224).
+    width, height = image.size
+    left = int(round((width - 224) / 2.0))
+    top = int(round((height - 224) / 2.0))
+    image = image.crop((left, top, left + 224, top + 224))
+
+    # Match ToTensor() and Normalize().
+    pixels = np.asarray(image, dtype=np.float32) / 255.0
+    pixels = (pixels - MEAN) / STD
+    pixels = pixels.transpose(2, 0, 1)  # HWC -> CHW
+    pixels = np.ascontiguousarray(pixels, dtype=np.float32)
+
+    return pixels[np.newaxis, ...]  # CHW -> NCHW
+
+
+def preprocess_from_url(url: str) -> np.ndarray:
     response = requests.get(url, timeout=30)
     response.raise_for_status()
 
-    image = Image.open(BytesIO(response.content)).convert("RGB")
-
-    # Apply the same transformation used during validation
-    X = val_transforms(image)
-
-    # Add batch dimension: (3, 224, 224) -> (1, 3, 224, 224)
-    X = X.unsqueeze(0)
-
-    return X.to(device)
+    with Image.open(BytesIO(response.content)) as image:
+        return _preprocess_image(image)
 
 
-def preprocess_from_path(image_path):
-    image = Image.open(image_path).convert("RGB")
-
-    # Apply the same transformation used during validation
-    X = val_transforms(image)
-
-    # Add batch dimension: (3, 224, 224) -> (1, 3, 224, 224)
-    X = X.unsqueeze(0)
-
-    return X.to(device)
+def preprocess_from_path(image_path: str | Path) -> np.ndarray:
+    with Image.open(image_path) as image:
+        return _preprocess_image(image)
