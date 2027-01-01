@@ -13,6 +13,7 @@ from facial_image_classifier_model import FacialImageClassifierResNet18
 import numpy as np
 from pathlib import Path
 from preprocessor import preprocess_from_url
+from prediction_dto import PredictRequest, PredictResponse
 
 PROJECT_ROOT = Path(__file__).parents[1]
 
@@ -45,18 +46,6 @@ classes = [
     "Fake",
     "Real"
 ]
-
-
-class PredictRequest(BaseModel):
-    url: HttpUrl
-
-
-class PredictResponse(BaseModel):
-    is_successful: bool
-    predictions: dict[str, float]
-    predicted_class: str | None
-    error_summary: str | None
-
 
 def predict(url: str) -> dict:
     response = {
