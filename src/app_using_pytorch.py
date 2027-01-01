@@ -57,7 +57,9 @@ def predict(url: str) -> dict:
 
     try:
 
-        X = preprocess_from_url(url)
+        X = torch.as_tensor(
+            preprocess_from_url(url), dtype=torch.float32, device=device
+        )
        
         with torch.no_grad():
             logits = model(X)
